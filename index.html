@@ -1924,6 +1924,10 @@ function drawerHTML(base, d) {
     }
     if (rec) h += `<div class="d-sec"><h3 class="serif">Grabación</h3><audio controls preload="none" src="${esc(rec)}"></audio></div>`;
     h += `<div class="d-sec"><h3 class="serif">Resumen</h3><p>${esc(r.resumen || 'Esta llamada no tiene resumen.')}</p></div>`;
+    if (state.user && state.user.rol === 'admin' && r.variables) {
+      const filas = Object.keys(r.variables).map(k => `<div><dt>${esc(k)}</dt><dd>${esc(r.variables[k] || '—')}</dd></div>`).join('');
+      h += `<div class="d-sec"><h3 class="serif">Variables enviadas al agente</h3>${filas ? `<dl class="d-meta">${filas}</dl>` : '<p>Esta llamada no llevó variables.</p>'}</div>`;
+    }
     h += `<div class="d-sec"><h3 class="serif">Conversación</h3>${transcriptHTML(r.transcript)}</div>`;
     h += `<div class="d-actions">${bx ? `<a class="main" href="${esc(bx)}" target="_blank" rel="noopener">Abrir en Bitrix</a>` : ''}${r.transcript ? '<button class="alt" id="dCopy">Copiar conversación</button>' : ''}<button class="alt" id="dLink">Copiar enlace</button></div>`;
   }
