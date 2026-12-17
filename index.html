@@ -246,6 +246,13 @@ tbody tr:hover .row-edit,tbody tr:focus-visible .row-edit{color:var(--ink)}
 .f-hint{display:block;margin-top:6px;font-size:13px;color:var(--ink3);line-height:1.4}
 .select.full{width:100%;height:46px;border-radius:12px;background-color:var(--sheet);border:1px solid var(--line);padding-left:14px}
 .input.area{height:auto;padding:11px 14px;resize:vertical;line-height:1.45;font-size:14px}
+.var-fijas{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.var-fijas div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13.5px;color:var(--ink2)}
+.var-fijas code{font-family:ui-monospace,Menlo,monospace;color:var(--ink)}
+.var-head,.var-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;align-items:center}
+.var-head{font-size:12.5px;color:var(--ink3);margin-bottom:6px}
+.var-row{margin-bottom:8px}
+.var-del{font-size:18px}
 .d-actions .danger{background:var(--e-fallida-bg);color:var(--e-fallida)}
 form.d-body .check{margin:6px 0 4px}
 form.d-body .form-error{margin-top:10px}
@@ -2123,6 +2130,40 @@ function formTop(titulo) {
   return `<div class="d-top"><span class="fun" style="--c:var(--accent)"><i></i>${esc(titulo)}</span>
     <button class="icon-btn" id="dClose" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
 }
+const VARS_FIJAS = [
+  ['customer_name', 'Nombre completo del lead'],
+  ['nombre', 'Primer nombre del lead'],
+  ['programa_interes', 'Programa del deal en Bitrix, según el funnel'],
+  ['celular', 'Número al que se llama'],
+  ['deal_id', 'ID del deal en Bitrix']
+];
+function varFilaHTML(nombre, campo) {
+  return `<div class="var-row">
+    <input class="input" name="var_nombre" value="${esc(nombre)}" placeholder="nombre_en_el_prompt" autocomplete="off" spellcheck="false">
+    <input class="input" name="var_campo" value="${esc(campo)}" placeholder="CODIGO_BITRIX" autocomplete="off" spellcheck="false">
+    <button type="button" class="icon-btn var-del" aria-label="Quitar variable">×</button></div>`;
+}
+function varFilasDeTexto(texto) {
+  const filas = [];
+  String(texto || '').split(/[\n;,]+/).forEach(linea => {
+    const m = linea.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\S+)\s*$/);
+    if (m) filas.push(varFilaHTML(m[1], m[2]));
+  });
+  return filas.length ? filas.join('') : varFilaHTML('', '');
+}
+// Devuelve el texto "nombre = CAMPO" por línea, o null si alguna fila está mal
+function textoVariables(form) {
+  const nombres = Array.from(form.querySelectorAll('[name=var_nombre]'));
+  const campos = Array.from(form.querySelectorAll('[name=var_campo]'));
+  const lineas = [];
+  for (let i = 0; i < nombres.length; i++) {
+    const n = nombres[i].value.trim(), c = campos[i].value.trim();
+    if (!n && !c) continue;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n) || !c || /\s/.test(c)) return null;
+    lineas.push(n + ' = ' + c);
+  }
+  return lineas.join('\n');
+}
 function numFormHTML(n) {
   const nuevo = !n;
   const v = n || { numero: '', marca: '', uso: 'Ambos', agente_id: '', variables: '', activo: 'Sí' };
@@ -2143,9 +2184,14 @@ function numFormHTML(n) {
       <label class="field"><span>Agente de Retell</span>
         <input class="input" name="agente_id" value="${esc(v.agente_id)}" placeholder="agent_…" autocomplete="off" spellcheck="false">
         <small class="f-hint">Obligatorio para llamar. Los números que solo reciben llamadas no lo necesitan.</small></label>
-      <label class="field"><span>Variables extra del agente</span>
-        <textarea class="input area" name="variables" rows="3" placeholder="utm_campaign = UTM_CAMPAIGN" spellcheck="false">${esc(v.variables)}</textarea>
-        <small class="f-hint">Una por línea: nombre en el prompt de Retell = código del campo del deal en Bitrix.</small></label>
+      <div class="field"><span>Variables que n8n ya envía siempre</span>
+        <div class="var-fijas">${VARS_FIJAS.map(x => `<div><code>{{${x[0]}}}</code><span>${x[1]}</span></div>`).join('')}</div>
+        <small class="f-hint">Solo lectura. Si agrega abajo una con el mismo nombre, la de abajo reemplaza a esta.</small></div>
+      <div class="field"><span>Variables extra del agente</span>
+        <div class="var-head"><span>Variable en el prompt de Retell</span><span>Campo del deal en Bitrix</span><span></span></div>
+        <div id="varRows">${varFilasDeTexto(v.variables)}</div>
+        <button type="button" class="btn-row" id="varAdd">+ Agregar variable</button>
+        <small class="f-hint" style="margin-top:10px">Ejemplo: <b>programa_interes</b> y <b>UF_CRM_65C3C2DEA7A38</b>.</small></div>
       <label class="check"><input type="checkbox" name="activo" ${v.activo === 'No' ? '' : 'checked'}> Número activo</label>
       <p class="form-error" id="cfgErr" role="alert"></p>
       <div class="d-actions"><button type="submit" class="main" id="cfgSave">Guardar</button>${nuevo ? '' : '<button type="button" class="alt" id="cfgDel">Eliminar</button>'}</div>
@@ -2187,6 +2233,15 @@ function openForm(html) {
   $('#dClose').addEventListener('click', closeDrawer);
   const f = $('#cfgForm');
   f.addEventListener('submit', onCfgSubmit);
+  f.addEventListener('click', e => {
+    if (e.target.closest('#varAdd')) {
+      const caja = $('#varRows');
+      caja.insertAdjacentHTML('beforeend', varFilaHTML('', ''));
+      caja.lastElementChild.querySelector('input').focus();
+    }
+    const quitar = e.target.closest('.var-del');
+    if (quitar) quitar.closest('.var-row').remove();
+  });
   const d = $('#cfgDel'); if (d) d.addEventListener('click', onCfgDelete);
   const first = f.querySelector('input:not([type=checkbox])'); if (first) first.focus();
 }
@@ -2194,8 +2249,10 @@ function openForm(html) {
 async function onCfgSubmit(e) {
   e.preventDefault();
   const form = e.currentTarget, fd = new FormData(form), tabla = form.dataset.tabla;
+  const vars = tabla === 'numeros' ? textoVariables(form) : '';
+  if (vars === null) { $('#cfgErr').textContent = 'En las variables, cada fila necesita un nombre válido (letras, números y _) y un campo de Bitrix sin espacios.'; return; }
   const reg = tabla === 'numeros'
-    ? { numero: fd.get('numero'), marca: fd.get('marca'), uso: fd.get('uso'), agente_id: fd.get('agente_id'), variables: fd.get('variables'), activo: fd.get('activo') ? 'Sí' : 'No' }
+    ? { numero: fd.get('numero'), marca: fd.get('marca'), uso: fd.get('uso'), agente_id: fd.get('agente_id'), variables: vars, activo: fd.get('activo') ? 'Sí' : 'No' }
     : { category_id: fd.get('category_id'), funnel: fd.get('funnel'), marca: fd.get('marca'), numero_salida: fd.get('numero_salida') };
   const btn = $('#cfgSave'), err = $('#cfgErr');
   err.textContent = ''; btn.disabled = true; btn.textContent = 'Guardando…';
