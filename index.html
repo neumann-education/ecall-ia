@@ -2131,11 +2131,11 @@ function formTop(titulo) {
     <button class="icon-btn" id="dClose" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`;
 }
 const VARS_FIJAS = [
-  ['customer_name', 'Nombre completo del lead'],
-  ['nombre', 'Primer nombre del lead'],
-  ['programa_interes', 'Programa del deal en Bitrix, según el funnel'],
-  ['celular', 'Número al que se llama'],
-  ['deal_id', 'ID del deal en Bitrix']
+  ['customer_name', 'Nombre completo del lead', 'Contacto de Bitrix'],
+  ['nombre', 'Primer nombre del lead', 'Contacto de Bitrix'],
+  ['programa_interes', 'Programa de interés, limpiado según el funnel', 'UF_CRM_65C3C2DEA7A38'],
+  ['celular', 'Número al que se llama', 'UF_CRM_1769793902'],
+  ['deal_id', 'ID del deal en Bitrix', 'ID del deal']
 ];
 function varFilaHTML(nombre, campo) {
   return `<div class="var-row">
@@ -2185,7 +2185,7 @@ function numFormHTML(n) {
         <input class="input" name="agente_id" value="${esc(v.agente_id)}" placeholder="agent_…" autocomplete="off" spellcheck="false">
         <small class="f-hint">Obligatorio para llamar. Los números que solo reciben llamadas no lo necesitan.</small></label>
       <div class="field"><span>Variables que n8n ya envía siempre</span>
-        <div class="var-fijas">${VARS_FIJAS.map(x => `<div><code>{{${x[0]}}}</code><span>${x[1]}</span></div>`).join('')}</div>
+        <div class="var-fijas">${VARS_FIJAS.map(x => `<div><code>{{${x[0]}}}</code><span>${x[1]} · <code>${x[2]}</code></span></div>`).join('')}</div>
         <small class="f-hint">Solo lectura. Si agrega abajo una con el mismo nombre, la de abajo reemplaza a esta.</small></div>
       <div class="field"><span>Variables extra del agente</span>
         <div class="var-head"><span>Variable en el prompt de Retell</span><span>Campo del deal en Bitrix</span><span></span></div>
