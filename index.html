@@ -246,9 +246,12 @@ tbody tr:hover .row-edit,tbody tr:focus-visible .row-edit{color:var(--ink)}
 .f-hint{display:block;margin-top:6px;font-size:13px;color:var(--ink3);line-height:1.4}
 .select.full{width:100%;height:46px;border-radius:12px;background-color:var(--sheet);border:1px solid var(--line);padding-left:14px}
 .input.area{height:auto;padding:11px 14px;resize:vertical;line-height:1.45;font-size:14px}
-.var-fijas{display:grid;gap:8px;padding:12px 14px;border-radius:12px;background:var(--bg)}
-.var-fijas div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13.5px;color:var(--ink2)}
-.var-fijas code{font-family:ui-monospace,Menlo,monospace;color:var(--ink)}
+.var-fijas{display:grid;padding:4px 14px;border-radius:12px;background:var(--bg)}
+.var-fijas .vf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.var-fijas .vf:last-child{border-bottom:0}
+.var-fijas code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink)}
+.var-fijas .vf-campo{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--sheet);border:1px solid var(--line);color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.var-fijas .vf-desc{grid-column:1/-1;font-size:13px;color:var(--ink3)}
 .var-head,.var-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;align-items:center}
 .var-head{font-size:12.5px;color:var(--ink3);margin-bottom:6px}
 .var-row{margin-bottom:8px}
@@ -2185,8 +2188,8 @@ function numFormHTML(n) {
         <input class="input" name="agente_id" value="${esc(v.agente_id)}" placeholder="agent_…" autocomplete="off" spellcheck="false">
         <small class="f-hint">Obligatorio para llamar. Los números que solo reciben llamadas no lo necesitan.</small></label>
       <div class="field"><span>Variables que n8n ya envía siempre</span>
-        <div class="var-fijas">${VARS_FIJAS.map(x => `<div><code>{{${x[0]}}}</code><span>${x[1]} · <code>${x[2]}</code></span></div>`).join('')}</div>
-        <small class="f-hint">Solo lectura. Si agrega abajo una con el mismo nombre, la de abajo reemplaza a esta.</small></div>
+        <div class="var-fijas">${VARS_FIJAS.map(x => `<div class="vf"><code>{{${x[0]}}}</code><span class="vf-campo">${x[2]}</span><span class="vf-desc">${x[1]}</span></div>`).join('')}</div>
+        <small class="f-hint">Solo lectura. A la derecha de cada una está el campo de Bitrix del que sale. Si agrega abajo una con el mismo nombre, la de abajo la reemplaza.</small></div>
       <div class="field"><span>Variables extra del agente</span>
         <div class="var-head"><span>Variable en el prompt de Retell</span><span>Campo del deal en Bitrix</span><span></span></div>
         <div id="varRows">${varFilasDeTexto(v.variables)}</div>
